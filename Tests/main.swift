@@ -48,6 +48,29 @@ expect("you’re dumb ", 1)      // curly apostrophe
 expect("a note ", 0)           // comment line in the list
 expect(String(repeating: "hello there ", count: 50) + "damn ", 1)
 
+expect("WHY ARE YOU LIKE THI", 1)   // 20 characters
+expect("WHY ARE YOU LIKE TH", 0)    // 19
+expect("AAAAAAAAAAAAAAAAAAAA", 1)
+expect("WHY!!!!!!!!!!!!!!!!!!", 1)
+expect("ПОЧЕМУ ТЫ ТАКОЙ ВСЕГДА", 1)
+expect("why are you like this all the time", 0)
+expect("Why Are You Like This All The Time", 0)
+expect("WHY ARE YOU LIKe THIS ALL THE", 0)
+expect("ok then WHY ARE YOU LIKE THIS", 1)
+expect("WHY ARE|YOU LIKE THIS", 0)  // sent in two pieces
+expect("I 555 555 5555 555 555 5555", 0)
+expect("--------------------------", 0)
+expect("WHY ARE YOU LIKE THIS ALL THE TIME FOR NO REASON", 1) // one yell, one catch
+expect(String(repeating: "WHY ARE YOU LIKE THIS ", count: 20), 1)
+expect("WHY ARE YOU LIKE THIS|WHY ARE YOU LIKE THIS", 2)
+expect("WHY ARE YOU LIKE THIS ok WHY ARE YOU LIKE THIS", 2)
+expect("WHY ARE YOU LIKE TH<<<<IS", 0)  // erased before it got there
+expect("WHY ARE YOU LIKE THI<I", 1)     // fixing a typo doesn't count twice
+expect("WHY ARE YOU LIKE THIS" + String(repeating: "<", count: 21) + "WHY ARE YOU LIKE THIS", 2)
+expect("WHY ARE YOU LIKE ~THIS", 0)
+expect("WHY ARE YOU LIKE THIS DAMN IT", 2) // the yell, then the word
+expect("WHY ARE YOU LIKE THIS DAMN PERSON WHO NEVER LISTENS ", 2)
+
 var buffer = TypingBuffer(list: list)
 for c in String(repeating: "hello there ", count: 500) { _ = buffer.type(c) }
 if buffer.recent.count > 60 { failures += 1; print("FAIL buffer holds \(buffer.recent.count) characters") }

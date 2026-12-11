@@ -2,7 +2,7 @@
 
 <img src="mosaic.jpg" width="220" alt="Byzantine mosaic of Christ">
 
-This is a Mac menu bar app that keeps you accountable for how you talk to people. You give it a list of words. When you type one, it rings a church bell, takes a screenshot, and tells you to pray a Jesus Prayer.
+This is a Mac menu bar app that keeps you accountable for how you talk to people. You give it a list of words. When you type one, or yell in all caps, it rings a church bell, takes a screenshot, and tells you to pray a Jesus Prayer.
 
 > Lord Jesus Christ, Son of God, have mercy on me, a sinner.
 
@@ -42,6 +42,10 @@ idiot*
 ```
 
 The `*` catches any ending, so `idiot*` also catches "idiots" and "idiotic".
+
+## Yelling
+
+It also catches 20 characters in a row in capitals, with Caps Lock or Shift. Spaces and punctuation count and numbers don't. A lowercase letter starts the count over, and so does pressing Return or clicking.
 
 ## What it keeps
 

@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 
-/// Listens to typing and calls `onHit` when something on the list gets typed.
+/// Listens to typing and calls `onHit` when something on the list gets typed, or on yelling.
 final class KeyWatcher {
     private let onHit: () -> Void
     private var buffer = TypingBuffer()
@@ -74,7 +74,9 @@ final class KeyWatcher {
             var units = [UniChar](repeating: 0, count: 8)
             event.keyboardGetUnicodeString(
                 maxStringLength: units.count, actualStringLength: &length, unicodeString: &units)
-            for c in String(utf16CodeUnits: units, count: length) {
+            let typed = String(utf16CodeUnits: units, count: length)
+            let isCaps = flags.contains(.maskAlphaShift) || flags.contains(.maskShift)
+            for c in isCaps ? typed.uppercased() : typed {
                 if !isWordCharacter(c) { reloadListIfChanged() }
                 if buffer.type(c) { onHit() }
             }

@@ -49,14 +49,22 @@ struct WordList {
 struct TypingBuffer {
     var list = WordList()
     private(set) var recent = ""
+    /// So one long yell only counts once.
+    private(set) var caughtYelling = false
 
-    /// Adds a character. True when it finishes a word or phrase on the list.
+    /// How many characters in capitals count as yelling.
+    private static let yellLength = 20
+
+    /// Adds a character. True when it finishes a word or phrase on the list, or turns into yelling.
     mutating func type(_ c: Character) -> Bool {
         let hit = !isWordCharacter(c) && check()
         if !hit { recent.append(c) }
-        let limit = list.longestEntry + 40
+        let limit = list.longestEntry + Self.yellLength * 2
         if recent.count > limit { recent.removeFirst(recent.count - limit) }
-        return hit
+        if c.isLowercase { caughtYelling = false }
+        if caughtYelling || yell.count < Self.yellLength { return hit }
+        caughtYelling = true
+        return true
     }
 
     /// Call when typing stops without a space, like pressing Return or clicking Send.
@@ -67,19 +75,30 @@ struct TypingBuffer {
 
     mutating func backspace() {
         if !recent.isEmpty { recent.removeLast() }
+        if yell.isEmpty { caughtYelling = false }
     }
 
     mutating func deleteWord() {
         while let c = recent.last, !isWordCharacter(c) { recent.removeLast() }
         while let c = recent.last, isWordCharacter(c) { recent.removeLast() }
+        if yell.isEmpty { caughtYelling = false }
     }
 
-    mutating func forget() { recent = "" }
+    mutating func forget() {
+        recent = ""
+        caughtYelling = false
+    }
 
     private mutating func check() -> Bool {
         guard let last = recent.last, isWordCharacter(last),
               list.matchesEnd(of: words(in: recent)) else { return false }
-        forget()
+        recent = ""
         return true
+    }
+
+    /// What's been typed since the last lowercase letter, starting from a capital and leaving out numbers.
+    private var yell: String {
+        let start = recent.lastIndex(where: \.isLowercase).map(recent.index(after:)) ?? recent.startIndex
+        return recent[start...].drop { !$0.isUppercase }.filter { !$0.isNumber }
     }
 }
