@@ -2,7 +2,7 @@ let list = WordList("# a note\n\n  Damn \nidiot*\nshut up\nyou're dumb\n")
 var failures = 0
 
 /// `<` is backspace, `^` is delete-word, `|` is Return or a click, `~` is Escape.
-func hits(_ keys: String) -> Int {
+func hits(_ keys: String, capsLock: Bool) -> Int {
     var buffer = TypingBuffer(list: list)
     var count = 0
     for k in keys {
@@ -11,14 +11,14 @@ func hits(_ keys: String) -> Int {
         case "^": buffer.deleteWord()
         case "~": buffer.forget()
         case "|": if buffer.finish() { count += 1 }
-        default: if buffer.type(k) { count += 1 }
+        default: if buffer.type(k, capsLock: capsLock) { count += 1 }
         }
     }
     return count
 }
 
-func expect(_ keys: String, _ wanted: Int) {
-    let got = hits(keys)
+func expect(_ keys: String, _ wanted: Int, capsLock: Bool = false) {
+    let got = hits(keys, capsLock: capsLock)
     if got != wanted { failures += 1; print("FAIL \"\(keys)\": wanted \(wanted), got \(got)") }
 }
 
@@ -50,8 +50,14 @@ expect(String(repeating: "hello there ", count: 50) + "damn ", 1)
 
 expect("WHY ARE YOU LIKE THI", 1)   // 20 characters
 expect("WHY ARE YOU LIKE TH", 0)    // 19
-expect("AAAAAAAAAAAAAAAAAAAA", 1)
-expect("WHY!!!!!!!!!!!!!!!!!!", 1)
+expect("AAAAAAAAAAAAAAAAAAAA", 1, capsLock: true)
+expect("WHY!!!!!!!!!!!!!!!!!!", 1, capsLock: true)
+expect("WHY ARE YOU LIKE THI", 1, capsLock: true)
+expect("WHY ARE YOU LIKE TH", 0, capsLock: true)
+expect(String(repeating: "W", count: 200), 0)               // holding Shift to run in a game
+expect(String(repeating: "WWWWAAD WDE SSQ RF", count: 20), 0)
+expect(String(repeating: "WWWW AAD ", count: 20) + "|WHY ARE YOU LIKE THIS", 1)
+expect("LEAVE ME ALONE PLEASE", 1)
 expect("ПОЧЕМУ ТЫ ТАКОЙ ВСЕГДА", 1)
 expect("why are you like this all the time", 0)
 expect("Why Are You Like This All The Time", 0)

@@ -54,15 +54,18 @@ struct TypingBuffer {
 
     /// How many characters in capitals count as yelling.
     private static let yellLength = 20
+    /// With Shift, how many different letters it takes, so holding it to run in a game doesn't count.
+    private static let yellLetters = 9
 
     /// Adds a character. True when it finishes a word or phrase on the list, or turns into yelling.
-    mutating func type(_ c: Character) -> Bool {
+    mutating func type(_ c: Character, capsLock: Bool = false) -> Bool {
         let hit = !isWordCharacter(c) && check()
         if !hit { recent.append(c) }
         let limit = list.longestEntry + Self.yellLength * 2
         if recent.count > limit { recent.removeFirst(recent.count - limit) }
         if c.isLowercase { caughtYelling = false }
         if caughtYelling || yell.count < Self.yellLength { return hit }
+        if !capsLock && Set(yell.filter(\.isLetter)).count < Self.yellLetters { return hit }
         caughtYelling = true
         return true
     }

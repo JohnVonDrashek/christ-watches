@@ -75,10 +75,10 @@ final class KeyWatcher {
             event.keyboardGetUnicodeString(
                 maxStringLength: units.count, actualStringLength: &length, unicodeString: &units)
             let typed = String(utf16CodeUnits: units, count: length)
-            let isCaps = flags.contains(.maskAlphaShift) || flags.contains(.maskShift)
-            for c in isCaps ? typed.uppercased() : typed {
+            let capsLock = flags.contains(.maskAlphaShift)
+            for c in capsLock || flags.contains(.maskShift) ? typed.uppercased() : typed {
                 if !isWordCharacter(c) { reloadListIfChanged() }
-                if buffer.type(c) { onHit() }
+                if buffer.type(c, capsLock: capsLock) { onHit() }
             }
         }
     }

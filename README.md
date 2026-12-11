@@ -45,7 +45,7 @@ The `*` catches any ending, so `idiot*` also catches "idiots" and "idiotic".
 
 ## Yelling
 
-It also catches 20 characters in a row in capitals, with Caps Lock or Shift. Spaces and punctuation count and numbers don't. A lowercase letter starts the count over, and so does pressing Return or clicking.
+It also catches 20 characters in a row in capitals, with Caps Lock or Shift. With Shift, it takes at least 9 different letters, so holding it to run in a game doesn't count as yelling. Spaces and punctuation count toward the 20 and numbers don't. A lowercase letter starts the count over, and so does pressing Return or clicking.
 
 ## What it keeps
 
